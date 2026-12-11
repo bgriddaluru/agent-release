@@ -2,10 +2,11 @@
 
 namespace AgentRelease.Models;
 
-public record ReleaseRequest (
+public record ReleaseRequest(
     string ReleaseBranch,
     string CommitID,
-    string WorkflowName
+    string WorkflowName,
+    string MinorVersion
 );
 
 public record ReleaseResult(

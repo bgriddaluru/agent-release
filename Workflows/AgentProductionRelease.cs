@@ -18,7 +18,13 @@ public static class AgentProductionRelease
             new Pipeline
             {
                 Definition = new(Name: Constants.AgentBuildPipelineName, Id: Constants.AgentBuildPipelineId),
-                MonitoringConfiguration = new(MonitorTimeout: TimeSpan.FromHours(6), PollInterval: TimeSpan.FromMinutes(15))
+                MonitoringConfiguration = new(MonitorTimeout: TimeSpan.FromHours(6), PollInterval: TimeSpan.FromMinutes(15)),
+                Inputs = new PipelineInputs
+                {
+                    Parameters = {
+                        ["MINOR"] = minor
+                    }
+                }
             },
             new Pipeline
             {
@@ -33,7 +39,7 @@ public static class AgentProductionRelease
                     Parameters = {
                         ["releaseTrain"] = "Preview"
                     },
-                    PipelineResourceRunIds = {
+                    PipelineResourceBindings = {
                         [Constants.Ev2ArtifactsBuildPipelineName] = "ev2-artifacts",
                         [Constants.AgentBuildPipelineName] = "official-artifacts"
                     }
@@ -48,7 +54,7 @@ public static class AgentProductionRelease
                     Parameters = {
                         ["releaseTrain"] = "Stable"
                     },
-                    PipelineResourceRunIds = {
+                    PipelineResourceBindings = {
                         [Constants.Ev2ArtifactsBuildPipelineName] = "ev2-artifacts",
                         [Constants.AgentBuildPipelineName] = "official-artifacts"
                     }
