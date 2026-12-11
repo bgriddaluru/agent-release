@@ -126,6 +126,5 @@ public static class ReleaseOrchestrator
                 State = state
             });
         }
-
     }
 }

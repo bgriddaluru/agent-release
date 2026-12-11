@@ -10,6 +10,7 @@ public static class PipelineTaskOrchestrator
     public static async Task<PipelineTaskResult> Run(
         [OrchestrationTrigger] TaskOrchestrationContext context)
     {
+
         var request = context.GetInput<PipelineTaskRequest>()
             ?? throw new ArgumentException("Pipeline task input is required.");
 
@@ -184,6 +185,15 @@ public static class PipelineTaskOrchestrator
                 }
             }
             return (false, PipelineOutcome.InProgress);
+        }
+
+        void UpdateStatus(PipelineTaskRequest task, string state)
+        {
+            context.SetCustomStatus(new
+            {
+                Pipeline = task.Pipeline.GetName(),
+                State = state
+            });
         }
     }
 }

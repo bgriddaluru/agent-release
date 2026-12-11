@@ -6,16 +6,19 @@ namespace AgentRelease.Utils;
 
 public static class AzureDevOpsAuthentication
 {
-    // Azure Functions sets WEBSITE_HOSTNAME; AZURE_CLIENT_ID selects the attached UAMI.
+    // AzureCli is for local development; managed identity is the production default.
     public static TokenCredential CreateCredential()
     {
-        if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("WEBSITE_HOSTNAME")))
+        var credentialType = Environment.GetEnvironmentVariable("AZURE_DEVOPS_CREDENTIAL")
+            ?? "ManagedIdentity";
+        if (credentialType == "AzureCli")
         {
-            return new ChainedTokenCredential(
-                new AzureCliCredential(),
-                new VisualStudioCredential(),
-                new AzurePowerShellCredential(),
-                new AzureDeveloperCliCredential());
+            return new AzureCliCredential();
+        }
+        if (credentialType != "ManagedIdentity")
+        {
+            throw new InvalidOperationException(
+                "AZURE_DEVOPS_CREDENTIAL must be 'AzureCli' or 'ManagedIdentity'.");
         }
 
         var clientId = Environment.GetEnvironmentVariable("AZURE_CLIENT_ID");
